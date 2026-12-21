@@ -1,62 +1,36 @@
 #include <iostream>
-#include <vector>
-#include <iomanip>
+#include <cmath>
 #include <locale.h>
 
 using namespace std;
 
-struct P {
-    double x, y, z;
-};
-
-class Rocket {
-private:
-    double m, vx, vy, vz, x, y, z;
-public:
-    Rocket(double m_, double vx_, double vy_, double vz_)
-        : m(m_), vx(vx_), vy(vy_), vz(vz_), x(0), y(0), z(0) {}
-
-    void changeVelocity(double dvx, double dvy, double dvz) {
-        vx += dvx;
-        vy += dvy;
-        vz += dvz;
-    }
-
-    void updatePosition(double dt) {
-        x += vx * dt;
-        y += vy * dt;
-        z += vz * dt;
-    }
-
-    P getPosition() const {
-        return {x, y, z};
-    }
-};
-
 int main() {
     setlocale(LC_ALL, "Russian");
-    vector<Rocket> sq;
-    sq.reserve(5);
-    sq.emplace_back(1000, 10, 0, 50);
-    sq.emplace_back(900, 15, -5, 40);
-    sq.emplace_back(1100, 8, 4, 45);
-    sq.emplace_back(950, 12, 2, 55);
-    sq.emplace_back(1050, 20, -3, 35);
+    const double g = 9.81;
+    double m = 10000.0, L = 110000.0, h = 1000.0;
+    double Tmin, Tmax, dT;
 
-    vector<vector<P>> tr(5);
-    double dt = 1.0, tm = 10.0;
+    cout << "Введите Tmin, Tmax и шаг dT (Н): ";
+    cin >> Tmin >> Tmax >> dT;
 
-    for (double t = 0; t <= tm; t += dt) {
-        for (size_t i = 0; i < sq.size(); ++i) {
-            sq[i].updatePosition(dt);
-            tr[i].push_back(sq[i].getPosition());
+    double best_T = -1, min_t = 1e9;
+
+    for (double T = Tmin; T <= Tmax; T += dT) {
+        double ay = (L - m * g + 0.2 * T) / m;
+        if (ay > 0) {
+            double t = sqrt(2.0 * h / ay);
+            cout << "T = " << T << " Н -> ay = " << ay << " м/с^2, t = " << t << " с\n";
+            if (t < min_t) {
+                min_t = t;
+                best_T = T;
+            }
         }
     }
 
-    cout << fixed << setprecision(1);
-    for (size_t i = 0; i < sq.size(); ++i) {
-        P p = tr[i].back();
-        cout << "Ракета " << i + 1 << ": (" << p.x << ", " << p.y << ", " << p.z << ")\n";
+    if (best_T >= 0) {
+        cout << "\nОптимальная тяга: " << best_T << " Н, минимальное время: " << min_t << " с\n";
+    } else {
+        cout << "\nНабор высоты невозможен ни при одной тяге\n";
     }
 
     return 0;
