@@ -1,32 +1,53 @@
 #include <iostream>
-#include <vector>
-#include <iomanip>
+#include <cmath>
 #include <locale.h>
 
 using namespace std;
 
-struct P {
-    double x, y, z;
+struct Plane {
+    double m, S, T, CL, CD;
 };
 
 int main() {
     setlocale(LC_ALL, "Russian");
-    double vx = 30.0, vy = 20.0, vz = 40.0;
-    double dt = 1.0, tm = 5.0;
-    double x = 0.0, y = 0.0, z = 0.0;
+    const double g = 9.81;
+    double rho = 1.225, V = 200.0, h;
 
-    vector<P> tr;
-    tr.reserve(static_cast<size_t>(tm / dt) + 2);
+    cout << "Введите высоту набора h (м): ";
+    cin >> h;
 
-    cout << setw(6) << "t" << setw(10) << "x" << setw(10) << "y" << setw(10) << "z\n";
-    cout << fixed << setprecision(1);
+    Plane p[3];
+    for (int i = 0; i < 3; i++) {
+        cout << "\nСамолет " << i + 1 << " (m, S, T, CL, CD): ";
+        cin >> p[i].m >> p[i].S >> p[i].T >> p[i].CL >> p[i].CD;
+    }
 
-    for (double t = 0.0; t <= tm + 1e-9; t += dt) {
-        tr.push_back({x, y, z});
-        cout << setw(6) << t << setw(10) << x << setw(10) << y << setw(10) << z << "\n";
-        x += vx * dt;
-        y += vy * dt;
-        z += vz * dt;
+    int best = -1;
+    double min_t = 1e9;
+
+    for (int i = 0; i < 3; i++) {
+        double L = 0.5 * rho * V * V * p[i].S * p[i].CL;
+        double D = 0.5 * rho * V * V * p[i].S * p[i].CD;
+        double a = (p[i].T - D) / p[i].m;
+        double ay = (L - p[i].m * g) / p[i].m;
+
+        cout << "\nСамолет " << i + 1 << ": L = " << L << " Н, D = " << D
+             << " Н, a = " << a << " м/с^2, ay = " << ay << " м/с^2\n";
+
+        if (ay > 0) {
+            double t = sqrt(2.0 * h / ay);
+            cout << "Время набора высоты: " << t << " с\n";
+            if (t < min_t) {
+                min_t = t;
+                best = i;
+            }
+        } else {
+            cout << "Набор высоты невозможен (ay <= 0)\n";
+        }
+    }
+
+    if (best != -1) {
+        cout << "\nБыстрее всех высоту наберет самолет " << best + 1 << " (" << min_t << " с)\n";
     }
 
     return 0;
