@@ -1,29 +1,25 @@
 #include <iostream>
-#include <vector>
-#include <numeric>
-#include <iomanip>
+#include <cmath>
 #include <locale.h>
 
 using namespace std;
 
 int main() {
     setlocale(LC_ALL, "Russian");
-    double v0 = 50.0, g = 9.8, dt = 1.0, tm = 10.0;
-    vector<double> v;
+    double ay, h;
 
-    for (double t = 0.0; t <= tm; t += dt) {
-        v.push_back(v0 - g * t);
+    cout << "Введите вертикальное ускорение ay (м/с^2): ";
+    cin >> ay;
+    cout << "Введите высоту h (м): ";
+    cin >> h;
+
+    if (ay <= 0 || h <= 0) {
+        cout << "Ошибка: ускорение и высота должны быть больше 0!\n";
+        return 1;
     }
 
-    if (v.empty()) {
-        cout << "Нет данных\n";
-        return 0;
-    }
+    double t = sqrt(2.0 * h / ay);
+    cout << "Время набора высоты t = " << t << " с\n";
 
-    double s = accumulate(v.begin(), v.end(), 0.0);
-    double avg = s / v.size();
-
-    cout << fixed << setprecision(2);
-    cout << "Средняя скорость: " << avg << " м/с\n";
     return 0;
 }
