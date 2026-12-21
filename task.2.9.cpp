@@ -1,27 +1,39 @@
 #include <iostream>
-#include <vector>
-#include <iomanip>
 #include <locale.h>
 
 using namespace std;
 
 int main() {
     setlocale(LC_ALL, "Russian");
-    vector<double> h = {10.0, 15.2, 19.8, 35.0, 29.5, 34.8, 40.1};
-    size_t n = h.size();
-    vector<double> s(n);
+    int N;
+    double rho = 1.225, V = 200.0;
 
-    if (n > 0) s[0] = h[0];
-    if (n > 1) s[n - 1] = h[n - 1];
+    cout << "Введите количество самолетов N: ";
+    cin >> N;
 
-    for (size_t i = 1; i + 1 < n; ++i) {
-        s[i] = (h[i - 1] + h[i] + h[i + 1]) / 3.0;
+    int best = -1;
+    double max_a = -1e9;
+
+    for (int i = 0; i < N; i++) {
+        double m, S, T, CL, CD;
+        cout << "\nСамолет " << i + 1 << " (m, S, T, CL, CD): ";
+        cin >> m >> S >> T >> CL >> CD;
+
+        double L = 0.5 * rho * V * V * S * CL;
+        double D = 0.5 * rho * V * V * S * CD;
+        double a = (T - D) / m;
+
+        cout << "Подъемная сила L = " << L << " Н, сопротивление D = " << D
+             << " Н, ускорение a = " << a << " м/с^2\n";
+
+        if (a > max_a) {
+            max_a = a;
+            best = i + 1;
+        }
     }
 
-    cout << setw(10) << "Исходная" << setw(14) << "Сглаженная\n";
-    cout << fixed << setprecision(2);
-    for (size_t i = 0; i < n; ++i) {
-        cout << setw(10) << h[i] << setw(14) << s[i] << "\n";
+    if (best != -1) {
+        cout << "\nНаибольшее ускорение имеет самолет #" << best << " (" << max_a << " м/с^2)\n";
     }
 
     return 0;
